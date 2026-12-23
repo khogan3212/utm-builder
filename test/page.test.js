@@ -13,6 +13,17 @@ const ROOT = path.join(__dirname, "..");
 const CHROME = [process.env.CHROME, "/usr/bin/google-chrome", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
   .find((p) => p && fs.existsSync(p));
 
+// Chrome's helper processes can keep writing for a moment after it exits. A leftover temporary folder is not a failure.
+const removeProfile = async (dir) => {
+  for (let i = 0; i < 20; i++) {
+    try {
+      return fs.rmSync(dir, { recursive: true, force: true });
+    } catch {
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+};
+
 async function probe() {
   const out = { errors: [] }, wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const open = (src, before) => new Promise((done) => {
@@ -128,7 +139,7 @@ function run() {
     let copy = "", chrome, timer;
     const finish = (fn, v) => {
       clearTimeout(timer); server.close(); server.closeAllConnections();
-      chrome.once("exit", () => { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); fn(v); });
+      chrome.once("exit", async () => { await removeProfile(dir); fn(v); });
       chrome.kill("SIGKILL");
     };
     const server = http.createServer((req, res) => {
@@ -253,7 +264,7 @@ async function drive(steps) {
     if (ws) ws.close();
     const gone = new Promise((r) => chrome.once("exit", r));
     if (chrome.exitCode === null) { chrome.kill("SIGKILL"); await gone; }
-    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    await removeProfile(dir);
   }
 }
 
