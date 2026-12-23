@@ -1,0 +1,1722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UTM Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style id="app-style">
+:root{
+  --paper:#f2f3f7; --surface:#ffffff; --surface-2:#fafbfd; --ink:#171a21;
+  --border:#d9dce6; --border-strong:#c3c8d8; --muted:#6a708a; --faint:#9aa0b5;
+  --ok:#1f7a4d; --ok-bg:#e7f4ed; --warn:#8a5a12; --warn-bg:#fbf1de; --err:#b0322f; --err-bg:#fbeceb;
+  --p-source:#1d64d8; --p-medium:#7a3fc4; --p-campaign:#0f7a6a;
+  --p-content:#b8541f; --p-term:#9c2f5e; --p-send:#2f7a3f; --p-creative:#4a5a75;
+  --btn-fg:#ffffff; --btn-bg:#171a21; --btn-bg-h:#2b303c;
+  --shadow:0 1px 2px rgba(20,24,38,.05), 0 8px 24px -12px rgba(20,24,38,.18);
+  --r:8px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1116; --surface:#171a22; --surface-2:#1c2029; --ink:#e8eaf0;
+    --border:#2a2f3d; --border-strong:#3a4152; --muted:#8f95ab; --faint:#6b7189;
+    --ok:#5ec98d; --ok-bg:#12271c; --warn:#e0a94a; --warn-bg:#2a2011; --err:#f08079; --err-bg:#2c1614;
+    --p-source:#6ba3ff; --p-medium:#b98cf0; --p-campaign:#45c9b4;
+    --p-content:#f0955a; --p-term:#ef85b4; --p-send:#6fd18a; --p-creative:#a5b3cc;
+    --btn-fg:#0f1116; --btn-bg:#e8eaf0; --btn-bg-h:#ffffff;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1116; --surface:#171a22; --surface-2:#1c2029; --ink:#e8eaf0;
+  --border:#2a2f3d; --border-strong:#3a4152; --muted:#8f95ab; --faint:#6b7189;
+  --ok:#5ec98d; --ok-bg:#12271c; --warn:#e0a94a; --warn-bg:#2a2011; --err:#f08079; --err-bg:#2c1614;
+  --p-source:#6ba3ff; --p-medium:#b98cf0; --p-campaign:#45c9b4;
+  --p-content:#f0955a; --p-term:#ef85b4; --p-send:#6fd18a; --p-creative:#a5b3cc;
+  --btn-fg:#0f1116; --btn-bg:#e8eaf0; --btn-bg-h:#ffffff;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:Archivo,'Helvetica Neue',Arial,sans-serif;
+  font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+h1,h2,h3{margin:0; text-wrap:balance; font-weight:600; letter-spacing:-.01em}
+button{font:inherit; color:inherit; cursor:pointer}
+:focus-visible{outline:2px solid var(--p-source); outline-offset:2px; border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important; transition-duration:.01ms !important}}
+
+.wrap{max-width:1240px; margin:0 auto; padding:0 20px 72px}
+
+/* ---------- header ---------- */
+header{border-bottom:1px solid var(--border); background:var(--surface); position:sticky; top:0; z-index:20}
+.hbar{max-width:1240px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+.brand{display:flex; align-items:baseline; gap:10px; margin-right:auto}
+.brand h1{font-size:16px; font-weight:700; letter-spacing:-.02em}
+.brand .sub{font-size:11.5px; color:var(--muted); letter-spacing:.04em; text-transform:uppercase}
+.navtabs{display:flex; gap:2px; background:var(--paper); padding:3px; border-radius:var(--r); border:1px solid var(--border)}
+.navtabs button{border:0; background:transparent; padding:6px 14px; border-radius:6px; font-size:13px; font-weight:500; color:var(--muted)}
+.navtabs button[aria-selected="true"]{background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(20,24,38,.08); font-weight:600}
+.storebadge{font-size:11px; color:var(--muted); display:flex; align-items:center; gap:6px; white-space:nowrap}
+.dot{width:6px; height:6px; border-radius:50%; background:var(--faint); flex:none}
+.dot.on{background:var(--ok)}
+
+/* ---------- format selector ---------- */
+.fmtrow{border-bottom:1px solid var(--border); background:var(--surface-2)}
+.fmtinner{max-width:1240px; margin:0 auto; padding:16px 20px; display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap}
+.fmtlabel{font-size:11.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-weight:600; padding-top:9px; flex:none}
+.seg{display:flex; gap:8px; flex-wrap:wrap}
+.seg button{
+  border:1px solid var(--border-strong); background:var(--surface); padding:9px 18px;
+  border-radius:var(--r); font-weight:600; font-size:13.5px; display:flex; align-items:center; gap:9px;
+}
+.seg button[aria-pressed="true"]{background:var(--btn-bg); color:var(--btn-fg); border-color:var(--btn-bg)}
+.seg .pill{font-size:10px; font-weight:600; padding:2px 6px; border-radius:20px; background:var(--paper); color:var(--muted); border:1px solid var(--border); letter-spacing:.03em}
+.seg button[aria-pressed="true"] .pill{background:transparent; border-color:currentColor; color:inherit; opacity:.75}
+
+/* ---------- layout ---------- */
+.cols{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,460px); gap:28px; align-items:start; padding-top:26px}
+@media (max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}}
+
+.card{background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow)}
+.card-h{padding:15px 18px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.card-h h2{font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600}
+.card-b{padding:18px}
+
+.fields{display:flex; flex-direction:column; gap:18px}
+.field{display:grid; grid-template-columns:3px minmax(0,1fr); gap:0 14px; align-items:start}
+.rail{grid-row:1/-1; width:3px; border-radius:2px; align-self:stretch; background:var(--rail,var(--border-strong))}
+.fhead{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; margin-bottom:6px}
+.fname{font-size:12.5px; font-weight:600; letter-spacing:.01em; color:var(--rail,var(--ink))}
+.fsrc{font-size:11.5px; color:var(--muted)}
+.req{font-size:10px; font-weight:700; color:var(--err); letter-spacing:.05em}
+.opt{font-size:10px; font-weight:600; color:var(--faint); letter-spacing:.05em; text-transform:uppercase}
+.fnote{font-size:12px; color:var(--muted); margin-top:6px; line-height:1.45}
+.fnote code{background:var(--paper); border:1px solid var(--border); border-radius:3px; padding:0 4px; font-family:'IBM Plex Mono',monospace; font-size:11px}
+
+input[type=text],input[type=url],select,textarea{
+  width:100%; padding:9px 11px; background:var(--surface); color:var(--ink);
+  border:1px solid var(--border-strong); border-radius:6px; font-size:13.5px;
+  font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+select{font-family:Archivo,sans-serif; cursor:pointer}
+textarea{resize:vertical; line-height:1.55}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+input:disabled{background:var(--paper); color:var(--muted); cursor:not-allowed}
+.inline{display:flex; gap:8px; align-items:center}
+.inline > input,.inline > select{flex:1; min-width:0}
+
+.flag{display:flex; gap:8px; padding:8px 10px; border-radius:6px; font-size:12px; line-height:1.45; margin-top:8px}
+.flag.warn{background:var(--warn-bg); color:var(--warn)}
+.flag.err{background:var(--err-bg); color:var(--err)}
+.flag.info{background:var(--paper); color:var(--muted); border:1px solid var(--border)}
+.flag b{font-weight:600}
+
+/* ---------- buttons ---------- */
+.btn{border:1px solid var(--border-strong); background:var(--surface); padding:8px 13px; border-radius:6px; font-size:13px; font-weight:500; white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--btn-bg); color:var(--btn-fg); border-color:var(--btn-bg); font-weight:600}
+.btn.primary:hover{background:var(--btn-bg-h); border-color:var(--btn-bg-h)}
+.btn.sm{padding:5px 9px; font-size:12px}
+.btn.ghost{border-color:transparent; background:transparent; color:var(--muted)}
+.btn.ghost:hover{background:var(--paper); color:var(--ink); border-color:transparent}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.btn:disabled:hover{border-color:var(--border-strong)}
+.btnrow{display:flex; gap:8px; flex-wrap:wrap}
+
+/* ---------- preview ---------- */
+.preview{position:sticky; top:78px}
+.urlbox{
+  font-family:'IBM Plex Mono',monospace; font-size:13px; line-height:1.75; word-break:break-all;
+  background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:13px;
+}
+.urlbox .base{color:var(--ink)}
+.urlbox .amp,.urlbox .q{color:var(--faint)}
+.urlbox .k{font-weight:600}
+.urlbox .v{opacity:.92}
+.seg-source{color:var(--p-source)} .seg-medium{color:var(--p-medium)}
+.seg-campaign{color:var(--p-campaign)} .seg-content{color:var(--p-content)}
+.seg-term{color:var(--p-term)} .seg-send{color:var(--p-send)} .seg-creative{color:var(--p-creative)}
+.empty-url{color:var(--faint); font-style:normal}
+.editnote{font-size:11.5px; color:var(--warn); display:flex; align-items:center; gap:6px; margin-top:8px}
+.legend{display:flex; flex-wrap:wrap; gap:10px 16px; margin-top:12px; font-size:11px; color:var(--muted)}
+.legend span{display:flex; align-items:center; gap:5px}
+.legend i{width:8px; height:2px; border-radius:2px; background:currentColor; display:block}
+
+/* ---------- log ---------- */
+.chips{display:flex; gap:6px; flex-wrap:wrap}
+.chip{border:1px solid var(--border-strong); background:var(--surface); padding:5px 11px; border-radius:20px; font-size:12px; font-weight:500}
+.chip[aria-pressed="true"]{background:var(--btn-bg); color:var(--btn-fg); border-color:var(--btn-bg)}
+.chip .n{opacity:.6; margin-left:5px; font-variant-numeric:tabular-nums}
+.filterbar{display:flex; flex-wrap:wrap; gap:12px 14px; padding:14px 18px;
+  border-bottom:1px solid var(--border); background:var(--surface-2); align-items:flex-end}
+.filt{display:flex; flex-direction:column; gap:5px; min-width:132px}
+.filt span{font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600}
+.filt select{padding:6px 8px; font-size:12.5px; min-width:132px}
+.filterbar .btn{margin-left:auto}
+th.sortable{cursor:pointer; user-select:none}
+th.sortable:hover{color:var(--ink)}
+th .arw{margin-left:5px; font-size:9px; opacity:.28}
+th.sorted{color:var(--ink)}
+th.sorted .arw{opacity:1}
+.resultcount{font-size:11.5px; color:var(--muted); padding:10px 18px 0; font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse; width:100%; font-size:12.5px}
+th{
+  text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);
+  font-weight:600; padding:9px 12px; border-bottom:1px solid var(--border); white-space:nowrap; background:var(--surface-2);
+  position:sticky; top:0;
+}
+td{padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top}
+tbody tr:hover{background:var(--surface-2)}
+td.mono{font-family:'IBM Plex Mono',monospace; font-size:11.5px}
+td.ts{color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums}
+.tag{display:inline-block; padding:2px 7px; border-radius:4px; font-size:10.5px; font-weight:600; letter-spacing:.03em; text-transform:uppercase}
+.tag.paid{background:var(--p-source); color:var(--surface)}
+.tag.campaigns{background:var(--p-campaign); color:var(--surface)}
+.tag.email{background:var(--p-content); color:var(--surface)}
+.tag.events{background:var(--p-term); color:var(--surface)}
+.tag.content{background:var(--p-medium); color:var(--surface)}
+.tag.general{background:var(--p-creative); color:var(--surface)}
+.urlcell{max-width:230px}
+.clipcell{max-width:190px}
+.urlbtn{display:block; width:100%; text-align:left; background:none; border:0;
+  padding:2px 0; color:var(--muted); font-size:11px; font-family:'IBM Plex Mono',monospace;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; border-radius:3px}
+.clipcell .urlbtn{color:var(--ink); font-size:12px}
+/* the whole cell is the hit area, so it reads as something you click.
+   The full value rides on the title attribute rather than a positioned
+   tooltip, because .tablewrap scrolls horizontally and would clip one. */
+.urlbtn{padding:3px 6px; margin:-3px -6px; width:calc(100% + 12px)}
+.urlbtn:hover,.urlbtn:focus-visible{color:var(--p-source); background:var(--surface-2);
+  box-shadow:inset 0 0 0 1px var(--border)}
+.clipcell .urlbtn:hover,.urlcell .urlbtn:hover{text-decoration:underline}
+.rowacts{display:flex; gap:4px; justify-content:flex-end}
+.blank{padding:56px 20px; text-align:center; color:var(--muted)}
+.blank h3{font-size:15px; margin-bottom:6px; color:var(--ink)}
+.blank p{margin:0 auto; max-width:44ch; font-size:13px}
+
+/* ---------- misc ---------- */
+.notready{padding:44px 24px; text-align:center}
+.notready h3{font-size:16px; margin-bottom:8px}
+.notready p{color:var(--muted); max-width:52ch; margin:0 auto 4px; font-size:13.5px}
+#toast{
+  position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(8px);
+  background:var(--btn-bg); color:var(--btn-fg); padding:10px 18px; border-radius:8px; font-size:13px;
+  font-weight:500; opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; z-index:60; box-shadow:var(--shadow);
+  max-width:min(560px,90vw); text-align:center;
+}
+#toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+.guide{max-width:78ch; padding:30px 0 0}
+.guide section{margin-bottom:34px}
+.guide h2{font-size:12px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin-bottom:12px}
+.guide h3{font-size:15px; margin:22px 0 7px}
+.guide p{margin:0 0 11px; color:var(--ink); line-height:1.62}
+.guide p.lede{font-size:15px; color:var(--muted)}
+.guide ul{margin:0 0 11px; padding-left:19px}
+.guide li{margin-bottom:6px; line-height:1.58}
+.guide code{font-family:'IBM Plex Mono',monospace; font-size:12px; background:var(--surface-2);
+  border:1px solid var(--border); border-radius:3px; padding:1px 5px}
+.guide table{margin:6px 0 14px; font-size:12.5px}
+.guide th,.guide td{padding:8px 11px}
+.guide td:first-child{font-family:'IBM Plex Mono',monospace; font-size:11.5px; white-space:nowrap; color:var(--ink)}
+.guide .card{padding:20px 22px}
+.exrows{display:flex; flex-direction:column; gap:8px; margin:0 0 16px}
+.exrow{display:flex; gap:10px; align-items:flex-start}
+.exlabel{flex:none; width:78px; padding-top:12px; font-size:10.5px; text-transform:uppercase;
+  letter-spacing:.06em; color:var(--muted); font-weight:600}
+.exrow .urlbox{flex:1; min-width:0}
+.gnote{border-left:3px solid var(--p-campaign); background:var(--surface-2); padding:12px 15px;
+  border-radius:0 6px 6px 0; font-size:13px; margin:0 0 12px}
+.gnote.warn{border-left-color:var(--warn)}
+.gnote b{font-weight:600}
+.vocab{display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 12px}
+.vocab span{font-family:'IBM Plex Mono',monospace; font-size:11.5px; background:var(--surface-2);
+  border:1px solid var(--border); border-radius:4px; padding:3px 8px}
+.cparts{display:flex; flex-direction:column; gap:7px}
+.cpart{display:flex; align-items:center; gap:10px}
+.cplabel{flex:none; width:104px; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em;
+  color:var(--muted); font-weight:600}
+.cpart > .inline, .cpart > select{flex:1; min-width:0}
+.manage{margin-top:10px; border:1px solid var(--border); border-radius:6px; overflow:hidden}
+.manage-row{display:flex; align-items:center; gap:10px; padding:6px 10px; border-bottom:1px solid var(--border); font-size:12.5px}
+.manage-row:last-child{border-bottom:0}
+.manage-row .mono{flex:1; min-width:0; word-break:break-all; font-size:12px}
+.editnote{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+</style>
+</head>
+<body>
+<script id="app-state" type="application/json">{"v":3,"entries":[],"campaigns":{"cpgn":["spring-sale"],"event":["demo-day"],"ongoing":["newsletter"],"content":["buyers-guide"]}}</script>
+<div id="root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script id="app-js">
+(function(){
+"use strict";
+
+/* ============================ taxonomy ============================ */
+
+/* "none" is a real value rather than a blank, so every campaign name keeps
+   the same number of parts and stays splittable on "_" */
+/* "none" leads so the opt-out is the first thing in the list */
+var PROGRAM_CONTENT = ["none","brand","product-a","product-a-video","product-b"];
+
+/* Campaigns uses a fixed offer-type vocabulary in utm_term. Paid and email
+   keep free text there, since their variants can't be enumerated up front. */
+var CAMPAIGN_TERMS = [
+  "demo","contact-sales","meeting-requested",
+  "product-signup","newsletter-signup","webinar","webinar-od","field-event",
+  "whitepaper","website-tools","chatbot","awareness"
+];
+
+/* Email has one free field left, so utm_term carries two things: the email
+   type and the send detail, composed as type-detail (nurture-em1). */
+
+var PARAM_META = {
+  utm_source:{short:"source", src:"Platform"},
+  utm_medium:{short:"medium", src:"Format"},
+  utm_campaign:{short:"campaign", src:"Campaign name"},
+  utm_content:{short:"content", src:"Pillar"},
+  utm_term:{short:"term", src:"Variant / detail"},
+};
+
+/* Platform macros for the campaign name. Google Ads has no campaign-NAME
+   ValueTrack parameter — only the numeric id — so paid search cannot join to
+   CRM on name via a macro. Surfaced in the UI rather than papered over. */
+
+/* A platform with no macro for a field means it has to be typed. Nothing is
+   assumed on a platform's behalf — a macro is only filled in where one is known. */
+
+/* Content syndication vendors. These are invented; replace them with yours. */
+var SYND_VENDORS = [
+  {v:"vendor-one",   n:"vendor-one"},
+  {v:"vendor-two",   n:"vendor-two"},
+  {v:"vendor-three", n:"vendor-three"}
+];
+
+/* Campaigns covers the channels that are neither paid nor email — those have
+   their own formats. Each use case sets source + medium together.
+   sMode: fixed | choice | free */
+/* Ad sizes only make sense per platform: IAB units on display, feed and story
+   ratios on social, and none at all on search or video — where the format
+   field (video15 / video30) already says what it is. */
+var SIZES_IAB      = ["300x250","728x90","160x600","300x600","320x50"];
+var SIZES_META     = ["1080x1080","1200x628","1080x1920"];
+var SIZES_LINKEDIN = ["1200x627","1080x1080","1200x1200"];
+
+/* Which creative attributes apply. A search ad has no colour, imagery or
+   size; a video ad has no fixed size. Anything not listed is not shown and
+   not required. */
+var CREATIVE_ALL    = ["kOffer","kMeans","kFormat","kColour","kImagery","kPeople","kText","kHook","kSize","kVersion"];
+/* Search is bought by ad group, and the creative varies within one — every
+   hook runs under the same ad group, and there is no versioned ad copy. So
+   search keeps only what is constant (offer, means) and names the ad group. */
+var CREATIVE_SEARCH = ["kOffer","kMeans","kAdGroup"];
+var CREATIVE_VIDEO  = ["kOffer","kMeans","kFormat","kColour","kImagery","kPeople","kText","kHook","kVersion"];
+
+var USE_CASES = [
+  {g:"Paid", l:"Google Ads — search", m:"cpc", s:"google-ads",
+    paid:true, termMacro:"{keyword}", keywordType:true, sizes:[], creative:CREATIVE_SEARCH,
+    note:"Google Ads publishes no ad-<i>name</i> macro — <code>{creative}</code> returns a numeric id, so type the ad name."},
+  {g:"Paid", l:"Google Ads — display", m:"paid-display", s:"google-ads",
+    paid:true, termMacro:"", sizes:SIZES_IAB, creative:CREATIVE_ALL, note:"No keyword on display — type the targeting."},
+  /* PMax spans search, display, video and discovery from one asset group, so
+     there is no single size and no keyword to report */
+  /* its own medium rather than cpc: PMax spend and performance are reported
+     separately from search, so folding it into cpc would hide it */
+  {g:"Paid", l:"Google Ads — Performance Max", m:"pmax", s:"google-ads",
+    paid:true, termMacro:"", sizes:[], creative:CREATIVE_VIDEO,
+    note:"PMax has no keyword targeting — <code>{keyword}</code> comes back empty, so type the audience signal or asset group."},
+  {g:"Paid", l:"Google Ads — YouTube", m:"video", s:"youtube",
+    paid:true, termMacro:"", sizes:[], creative:CREATIVE_VIDEO, note:"No keyword on YouTube — type the targeting."},
+  {g:"Paid", l:"Meta Ads", m:"paid-social", s:"meta",
+    paid:true, termMacro:"{{adset.name}}", sizes:SIZES_META, creative:CREATIVE_ALL},
+  {g:"Paid", l:"LinkedIn Ads", m:"paid-social", s:"linkedin",
+    paid:true, termMacro:"", sizes:SIZES_LINKEDIN, creative:CREATIVE_ALL, note:"LinkedIn publishes no macros — type the targeting."},
+  {g:"Paid", l:"Programmatic display", m:"paid-display", s:"programmatic",
+    paid:true, termMacro:"", sizes:SIZES_IAB, creative:CREATIVE_ALL, note:"No macros set up here — type the targeting."},
+
+  {g:"Email", l:"Email — HubSpot", m:"email", s:"hubspot"},
+  {g:"Email", l:"Email — Customer.io", m:"email", s:"customerio"},
+  {g:"Email", l:"Email — Splash", m:"email", s:"splash"},
+  {g:"Email", l:"Email — Wistia", m:"email", s:"wistia"},
+
+  {g:"Referral programs", l:"Partner — HubSpot share", m:"referral", s:"hubspot"},
+  {g:"Referral programs", l:"Partner — Shopify share", m:"referral", s:"shopify"},
+  {g:"Referral programs", l:"Partner — LinkedIn share", m:"referral", s:"linkedin", note:"Only when LinkedIn is posting on our behalf. If we are posting, use an Organic social use case instead."},
+  {g:"Referral programs", l:"Partner — other", m:"referral", sMode:"free", sph:"partner name, lowercase"},
+
+  {g:"Events", l:"Event — partner", m:"conference", sMode:"free", sph:"e.g. inbound, forrester", note:"Lowercase, no spaces."},
+  {g:"Events", l:"Event — conference", m:"conference", sMode:"free", sph:"conference name, lowercase", note:"Lowercase, no spaces."},
+  {g:"Events", l:"Event — booth QR code", m:"conference", sMode:"free", sph:"event name, lowercase", note:"Lowercase, no spaces."},
+
+  {g:"Organic social", l:"Facebook organic", m:"social", s:"facebook"},
+  {g:"Organic social", l:"LinkedIn organic", m:"social", s:"linkedin"},
+  {g:"Organic social", l:"Twitter organic", m:"social", s:"twitter"},
+  {g:"Organic social", l:"Instagram organic", m:"social", s:"instagram"},
+  {g:"Organic social", l:"YouTube organic", m:"social", s:"youtube"},
+  {g:"Organic social", l:"Reddit organic", m:"social", s:"reddit"},
+  {g:"Organic social", l:"TikTok organic", m:"social", s:"tiktok"},
+  {g:"Organic social", l:"Internal team member share", m:"social", s:"linkedin", chint:"internal-share", note:"For sharing the ungated asset to your own LinkedIn network."},
+
+  {g:"Review sites & directories", l:"G2", m:"referral", s:"g2"},
+  {g:"Review sites & directories", l:"TrustRadius", m:"referral", s:"trustradius"},
+  {g:"Review sites & directories", l:"Capterra", m:"referral", s:"capterra"},
+  {g:"Review sites & directories", l:"Gartner Peer Insights", m:"referral", s:"gartner"},
+  {g:"Review sites & directories", l:"Review site — other", m:"referral", sMode:"free", sph:"site name, lowercase"},
+
+  {g:"Marketplaces & integrations", l:"HubSpot App Marketplace", m:"referral", s:"hubspot-marketplace"},
+  {g:"Marketplaces & integrations", l:"Shopify App Store", m:"referral", s:"shopify-appstore"},
+  {g:"Marketplaces & integrations", l:"Marketplace — other", m:"referral", sMode:"free", sph:"marketplace name, lowercase"},
+
+  {g:"In-product", l:"Appcues — in-platform", m:"referral", s:"appcues",
+    note:"In-product links restart the GA4 session and the traffic is nearly all existing customers. If app and www share a GA4 property with cross-domain measurement, tagging this overwrites the original source — see the Guide."},
+  {g:"In-product", l:"In-app banner or announcement", m:"referral", s:"in-app",
+    note:"Same caveat as Appcues — check cross-domain measurement before relying on this."},
+  {g:"In-product", l:"Release notes", m:"referral", s:"release-notes"},
+  {g:"In-product", l:"Help centre article", m:"referral", s:"help-center"},
+
+  {g:"PR & earned media", l:"Press release", m:"referral", sMode:"free", sph:"e.g. businesswire, prnewswire"},
+  {g:"PR & earned media", l:"Guest byline or contributed post", m:"referral", sMode:"free", sph:"publication, lowercase"},
+  {g:"PR & earned media", l:"Analyst or earned coverage", m:"referral", sMode:"free", sph:"outlet, lowercase"},
+
+  {g:"Sales outreach", l:"Rep LinkedIn message", m:"social", s:"linkedin",
+    note:"One-to-one rep outreach, not a sponsored InMail — that is a paid placement and belongs in the Paid format."},
+  {g:"Sales outreach", l:"Scheduling link", m:"referral", sMode:"free", sph:"e.g. chilipiper"},
+  {g:"Sales outreach", l:"Personalised video", m:"referral", sMode:"free", sph:"e.g. vidyard, loom"},
+
+
+  {g:"Content syndication", l:"Content syndication", m:"contsynd", sMode:"choice", sChoices:SYND_VENDORS,
+    note:""},
+  {g:"Content syndication", l:"Content syndication — vendor not on the list", m:"contsynd", sMode:"free", sph:"vendor name, lowercase"}
+];
+
+var FORMATS = [
+  {k:"campaigns", n:"Campaigns"},
+  {k:"events",    n:"Events"},
+  {k:"content",   n:"Content"},
+  {k:"general",   n:"General"}
+];
+
+/* Campaigns, Events and General are the same form over the same use cases —
+   they differ only in which program type they are pinned to, which is why the
+   type is locked rather than chosen on those three. */
+var USE_CASE_FORMATS = ["campaigns","events","content","general"];
+var FORMAT_PROG_TYPE = {content:"content", campaigns:"cpgn", events:"event", general:"ongoing"};
+function usesUseCases(fmt){ return USE_CASE_FORMATS.indexOf(fmt) >= 0; }
+
+/* Formats whose utm_campaign comes from the shared, growable registry. */
+/* The campaign identifier is three parts joined into one value: the shared
+   campaign name, the pillar, and the offer type. It lands in utm_campaign for
+   campaigns and email; paid needs utm_campaign for its platform name, so it
+   goes in utm_term there instead.
+
+   Joined with "_" rather than "-" on purpose: pillars (product-a-video) and offer
+   types (contact-sales) contain hyphens, so a hyphen join could not be split
+   back into three. Underscore keeps each part recoverable. */
+/* The program slot is itself two parts, joined with "-" rather than "_" so it
+   stays one field when the campaign name is split on underscores.
+   cpgn = a defined campaign, event = a specific event, ongoing = always-on
+   activity with no start and end date. */
+var PROGRAM_TYPES  = ["content","cpgn","event","ongoing"];
+
+var EMAIL_TYPES = ["newsletter","promotional","behavioral","nurture"];
+/* which send in the sequence this link came from — appended to utm_content
+   the same way paid appends its creative attributes */
+var SENDS       = ["em1","em2","em3","em4","em5","em6","em7","em8"]; /* change to match your longest sequence */
+
+/* Paid only: creative attributes appended after the program name in
+   utm_content, joined with "_" the same way the campaign name is — so each
+   attribute stays recoverable by splitting. Hyphens stay inside a value
+   (offer-led), underscores separate values. */
+var CREATIVE_FIELDS = [
+  {k:"kOffer",   label:"Offer",   list:["demo","webinar","whitepaper","freesignup","awareness"]},
+  {k:"kMeans",   label:"Means",   list:["chatbot","form","lgf","signup","none"]},
+  /* search only — typed, since Google publishes no ad-group-NAME macro */
+  {k:"kAdGroup", label:"Ad group", free:true, ph:"e.g. brand-exact", list:[]},
+  {k:"kFormat",  label:"Format",  list:["static","carousel","video15","video30","document","message"]},
+  {k:"kColour",  label:"Colour",  list:["dark","light","bright"]},
+  {k:"kImagery", label:"Imagery", list:["illus","photo","screenshot","noimage"]},
+  {k:"kPeople",  label:"People",  list:["ppl","noppl"]},
+  {k:"kText",    label:"Text",    list:["txt","notxt"]},
+  {k:"kHook",    label:"Hook",    list:["proof","pain","stat","question","offer-led","authority","none"]},
+  {k:"kSize",    label:"Size",    list:function(){ var uc = findUC(draft.useCase); return (uc && uc.sizes) || []; }},
+  /* typed rather than picked — versions run past any list we would keep */
+  {k:"kVersion", label:"Version", free:true, ph:"v1", list:[]}
+];
+/* sizes use an ASCII x (300x250) rather than the × sign, so the
+   value stays clean in a URL */
+function creativeFor(){
+  var uc = findUC(draft.useCase);
+  if(!uc || !uc.paid) return [];
+  var keys = uc.creative || CREATIVE_ALL;
+  return CREATIVE_FIELDS.filter(function(f){
+    if(keys.indexOf(f.k) < 0) return false;
+    if(f.free) return true;
+    var list = typeof f.list === "function" ? f.list() : f.list;
+    return list.length > 0;
+  });
+}
+function isPaidUseCase(){ var uc = findUC(draft.useCase); return !!(uc && uc.paid); }
+/* keyed off the medium rather than a flag, so a new email use case picks this
+   up for free */
+function isEmailUseCase(){ var uc = findUC(draft.useCase); return !!(uc && uc.m === "email"); }
+
+var COMPOSITE_SEP = "_";
+
+/* Campaign name structure:
+     segment _ pillar _ geo _ offer _ program _ stage-tactic [_ keyword-type]
+   Same in all three formats; keyword type is paid only. Because this IS the
+   campaign naming convention, the assembled value is also the platform
+   campaign name — so it satisfies the CRM exact match by construction. */
+/* every part of the campaign name is lowercase — GA4 is case-sensitive, so
+   mixed case would split the same campaign in two */
+/* the audience the campaign is aimed at */
+var SEGMENTS       = ["consumer","business","partner"];
+var GEOS           = ["namer","emea","apac","xgeo"];
+/* customer sits after the funnel stages — existing-customer activity rather
+   than a stage on the way in */
+var STAGE_TACTICS  = ["bofu","mofu","tofu","customer"];
+var KEYWORD_TYPES  = ["brand-kw","generic-kw","competitor-kw"];
+
+var COMPOSITE_FIELDS = [
+  {k:"cSegment", label:"Segment",      list:function(){ return SEGMENTS; }},
+  {k:"cPillar",  label:"Pillar",       list:function(){ return PROGRAM_CONTENT; }},
+  {k:"cGeo",     label:"Geo",          list:function(){ return GEOS; }},
+  {k:"cOffer",   label:"Offer",        list:function(){ return CAMPAIGN_TERMS; }},
+  {k:"cStage",   label:"Stage-tactic", list:function(){ return STAGE_TACTICS; }},
+  {k:"cKeyword", label:"Keyword type", list:function(){ return KEYWORD_TYPES; },
+   when:function(){ var uc = findUC(draft.useCase); return !!(uc && uc.keywordType); }}
+];
+function compositeFields(){
+  return COMPOSITE_FIELDS.filter(function(f){ return !f.when || f.when(); });
+}
+
+/* utm_content on campaigns is the placement — where on that source the link
+   actually sat. The options depend on the use-case group, because a review
+   site and an in-product banner have nothing in common. */
+var PLACEMENTS = {
+  "Email":                    EMAIL_TYPES,
+  "Referral programs":        ["partner-page","newsletter","blog-post","resource-hub","email-footer"],
+  "Events":                   ["booth-qr","agenda-listing","sponsor-page","session-slide","event-email"],
+  "Organic social":           ["single-image","carousel","video-post","link-in-bio","story","comment"],
+  "Review sites & directories":["profile","comparison-page","review-cta","badge","category-page"],
+  "Marketplaces & integrations":["listing","integration-page","partner-directory"],
+  "In-product":               ["banner","tooltip","empty-state","release-note","nav-link"],
+  "PR & earned media":        ["byline","press-release","quote-link","interview"],
+  "Sales outreach":           ["dm","signature","scheduling-link","video-message"],
+  "Content syndication":      ["asset-landing","nurture-email","newsletter-slot"]
+};
+function placementsFor(useCase){
+  var uc = findUC(useCase);
+  return (uc && PLACEMENTS[uc.g]) || [];
+}
+function compositeKey(){ return "utm_campaign"; }
+function compositeParts(d){ return compositeFields().map(function(f){ return f.value ? f.value(d) : (d[f.k] || ""); }); }
+/* the program slot moved out of utm_campaign and into utm_content, still
+   carrying its pinned type. Type and name join with "_" like every other part
+   of the value, so utm_content splits cleanly the whole way down. */
+function syncProgram(){
+  var t = draft.cProgType || "", nm = draft.cName || "";
+  /* COMPOSITE_SEP, not a literal, so the separator stays defined in one place */
+  var head = t && nm ? t + COMPOSITE_SEP + nm : "";
+  if(!head){ draft.utm_content = ""; return; }
+  if(isEmailUseCase()){
+    draft.utm_content = [head, draft.cSend || ""].filter(Boolean).join(COMPOSITE_SEP);
+    return;
+  }
+  if(!isPaidUseCase()){ draft.utm_content = head; return; }
+  var tail = creativeFor().map(function(f){ return draft[f.k] || ""; }).filter(Boolean);
+  draft.utm_content = [head].concat(tail).join(COMPOSITE_SEP);
+}
+function syncComposite(){
+  draft[compositeKey()] = compositeParts(draft).filter(Boolean).join(COMPOSITE_SEP);
+}
+
+/* program names: lowercase, digits and hyphens. Underscore is excluded on
+   purpose — the campaign name is split on "_" downstream. */
+var CAMPAIGN_RE = /^[a-z0-9-]+$/;
+
+/* ============================ state ============================ */
+
+var state = readEmbedded();
+var ui = {tab:"build", fmt:"campaigns", addingCampaign:false, managing:false, validated:false, editing:false,
+          filters:{fmt:"",manager:"",source:"",medium:"",content:"",term:""},
+          sort:{key:"ts", dir:"desc"}};
+var draft = freshDraft("campaigns");
+var store = null;       /* artifact capability namespace */
+var dl = null;          /* downloads capability namespace */
+var mode = "local";     /* 'shared' once artifact publish is available */
+
+function readEmbedded(){
+  try{
+    var el = document.getElementById("app-state");
+    var s = JSON.parse(el.textContent || "{}");
+    return normalise(s);
+  }catch(e){ return {v:2, entries:[], campaigns:[]}; }
+}
+function normalise(s){
+  if(!s || typeof s !== "object") s = {};
+  if(!Array.isArray(s.entries)) s.entries = [];
+  /* v2 kept one flat list of program names. v3 keys them by program type so a
+     name added under Events does not surface under Campaigns. Legacy names land
+     in cpgn — the type most of them came from. */
+  if(Array.isArray(s.campaigns)) s.campaigns = {cpgn: s.campaigns.slice(), event: [], ongoing: []};
+  if(!s.campaigns || typeof s.campaigns !== "object") s.campaigns = {};
+  PROGRAM_TYPES.forEach(function(t){ if(!Array.isArray(s.campaigns[t])) s.campaigns[t] = []; });
+  s.v = 3;
+  return s;
+}
+function freshDraft(fmt){
+  var d = {fmt:fmt, url:"", useCase:"", manager:"", notes:"",
+           cSegment:"", cPillar:"", cGeo:"", cOffer:"", cProgType:"", cName:"", cStage:"", cKeyword:"", cSend:"",
+           kOffer:"", kMeans:"", kFormat:"", kColour:"", kImagery:"", kPeople:"", kText:"", kHook:"", kSize:"", kVersion:"",
+           utm_source:"", utm_medium:"", utm_campaign:"", utm_content:"",
+           utm_term:"", edited:false, editedUrl:""};
+  d.cProgType = FORMAT_PROG_TYPE[fmt] || "";
+  d.manager = managerRead();
+  return d;
+}
+
+/* The same person usually builds several URLs in a row, so their name is
+   remembered locally rather than retyped on every save. */
+/* store.publish() reloads every open view, including this one. Anything the
+   user was part-way through would be lost, so the working state is stashed
+   just before publishing and rehydrated on the way back in. */
+function snapshotWrite(msg){
+  try{
+    window.localStorage.setItem("utm-builder-session", JSON.stringify({
+      t: Date.now(), tab: ui.tab, fmt: ui.fmt, filters: ui.filters, sort: ui.sort,
+      adding: ui.addingCampaign, managing: ui.managing, editing: ui.editing,
+      validated: ui.validated, draft: draft, msg: msg || ""
+    }));
+  }catch(e){}
+}
+function snapshotClear(){
+  try{ window.localStorage.removeItem("utm-builder-session"); }catch(e){}
+}
+function snapshotTake(){
+  try{
+    var raw = window.localStorage.getItem("utm-builder-session");
+    snapshotClear();
+    if(!raw) return null;
+    var o = JSON.parse(raw);
+    if(!o || typeof o.t !== "number" || Date.now() - o.t > 120000) return null;
+    return o;
+  }catch(e){ return null; }
+}
+function snapshotRestore(){
+  var snap = snapshotTake();
+  if(!snap) return;
+  if(snap.tab) ui.tab = snap.tab;
+  if(snap.fmt) ui.fmt = snap.fmt;
+  if(snap.filters) ui.filters = snap.filters;
+  if(snap.sort) ui.sort = snap.sort;
+  ui.addingCampaign = !!snap.adding;
+  ui.managing = !!snap.managing;
+  ui.validated = !!snap.validated;
+  ui.editing = !!snap.editing;
+  if(snap.draft && snap.draft.fmt === ui.fmt) draft = snap.draft;
+  if(snap.msg) setTimeout(function(){ toast(snap.msg); }, 250);
+}
+
+function managerRead(){
+  try{ return window.localStorage.getItem("utm-builder-manager") || ""; }catch(e){ return ""; }
+}
+function managerWrite(v){
+  try{ window.localStorage.setItem("utm-builder-manager", v || ""); }catch(e){}
+}
+
+function localRead(){
+  try{ var r = window.localStorage.getItem("utm-builder-log"); return r ? normalise(JSON.parse(r)) : null; }
+  catch(e){ return null; }
+}
+function localWrite(s){
+  try{ window.localStorage.setItem("utm-builder-log", JSON.stringify(s)); return true; }
+  catch(e){ return false; }
+}
+
+/* ---- campaign registry ---- */
+function campaignNames(){
+  var t = draft.cProgType;
+  if(!t) return [];
+  return (state.campaigns[t] || []).slice().sort(function(a,b){ return a.localeCompare(b); });
+}
+function addCampaign(raw){
+  var v = (raw||"").trim(), t = draft.cProgType;
+  if(!t) return {ok:false, msg:"Choose a program type first."};
+  if(!v) return {ok:false, msg:"Type a program name first."};
+  if(!CAMPAIGN_RE.test(v)){
+    /* underscore is the dangerous one: the campaign name is split on "_", so a
+       name containing one would silently become two parts downstream */
+    if(v.indexOf("_") >= 0)
+      return {ok:false, msg:"No underscores — the campaign name is split on “_”, so one here would break it into extra parts. Use hyphens."};
+    if(/[A-Z]/.test(v))
+      return {ok:false, msg:"Lowercase only — GA4 counts “" + v + "” and “" + v.toLowerCase() + "” as two different campaigns."};
+    if(/\s/.test(v))
+      return {ok:false, msg:"No spaces — use hyphens instead."};
+    return {ok:false, msg:"Letters, numbers and hyphens only."};
+  }
+  if(state.campaigns[t].indexOf(v) >= 0) return {ok:false, msg:"“" + v + "” is already on the " + t + " list.", dupe:true};
+  state.campaigns[t].push(v);
+  return {ok:true, value:v};
+}
+
+/* ============================ url assembly ============================ */
+
+function encVal(v){
+  return encodeURIComponent(v).replace(/%7B/g,"{").replace(/%7D/g,"}");
+}
+var PARAM_ORDER = ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"];
+
+function fieldApplies(d,k){ return true; }
+
+function activeParams(d){
+  var out = [];
+  for(var i=0;i<PARAM_ORDER.length;i++){
+    var k = PARAM_ORDER[i];
+    if(!fieldApplies(d,k)) continue;
+    var v = (d[k]||"").trim();
+    if(v === "") continue;
+    out.push({k:k, v:v});
+  }
+  return out;
+}
+
+function parseBase(raw){
+  var s = (raw||"").trim();
+  if(!s) return {ok:false, empty:true};
+  if(!/^https?:\/\//i.test(s)) s = "https://" + s;
+  try{
+    var u = new URL(s);
+    if(!u.hostname || u.hostname.indexOf(".") === -1) return {ok:false, msg:"That doesn’t look like a full domain."};
+    return {ok:true, url:u};
+  }catch(e){ return {ok:false, msg:"That isn’t a valid URL."}; }
+}
+
+function buildURL(d){
+  var p = parseBase(d.url);
+  if(!p.ok) return {ok:false, empty:!!p.empty, msg:p.msg, stripped:[]};
+  var u = p.url, stripped = [];
+  PARAM_ORDER.concat(["utm_id"]).forEach(function(k){
+    if(u.searchParams.has(k)){ stripped.push(k); u.searchParams.delete(k); }
+  });
+  var kept = u.search ? u.search.slice(1) : "";
+  var mine = activeParams(d).map(function(x){ return x.k + "=" + encVal(x.v); }).join("&");
+  var qs = [kept, mine].filter(Boolean).join("&");
+  var out = u.origin + u.pathname + (qs ? "?" + qs : "") + (u.hash || "");
+  return {ok:true, url:out, stripped:stripped, kept:kept};
+}
+
+function finalURL(d){
+  if(d.edited) return d.editedUrl;
+  var r = buildURL(d);
+  return r.ok ? r.url : "";
+}
+
+/* ============================ validation ============================ */
+
+function findUC(label){
+  for(var i=0;i<USE_CASES.length;i++) if(USE_CASES[i].l === label) return USE_CASES[i];
+  return null;
+}
+
+function problems(d){
+  var errs = [], warns = [];
+  if(!(d.manager || "").trim()) errs.push("Add the program manager.");
+  /* utm_content and utm_term are optional: a blank one is simply left off the
+     URL. Everything that feeds them — program name, send, creative — is
+     therefore optional too. What is typed still has to be well formed. */
+  creativeFor().forEach(function(f){
+    if(!f.free || !d[f.k]) return;
+    if(!CAMPAIGN_RE.test(d[f.k]))
+      errs.push(f.label + " must be lowercase letters, digits and hyphens — no underscores or spaces.");
+  });
+  compositeFields().forEach(function(f){
+    if(!d[f.k]) errs.push("Choose a " + f.label.toLowerCase() + ".");
+  });
+  var p = parseBase(d.url);
+  if(p.empty) errs.push("Add a destination URL.");
+  else if(!p.ok) errs.push(p.msg);
+
+  {
+    if(!d.useCase) errs.push("Choose a use case.");
+    var uc = findUC(d.useCase);
+    if(uc && uc.dep) errs.push("That use case is marked DO NOT USE in the use case list.");
+    if(!d.utm_source.trim()) errs.push("Add the source (utm_source).");
+    if(d.utm_source && /[A-Z]/.test(d.utm_source))
+      warns.push("utm_source has uppercase characters. GA4 treats Meta and meta as two different sources — lowercase it.");
+  }
+  return {errs:errs, warns:warns};
+}
+
+/* ============================ helpers ============================ */
+
+function esc(s){
+  return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ t.classList.remove("show"); }, 2800);
+}
+function copy(text, label){
+  function done(){ toast(label || "Copied"); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly","");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ toast("Couldn’t copy — select the text and copy manually."); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+}
+function fmtTS(iso){
+  try{
+    var d = new Date(iso), p = function(n){ return (n<10?"0":"") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }catch(e){ return iso; }
+}
+function uid(){
+  return "e" + Math.abs(Math.floor(performance.now()*1000)).toString(36) + Math.abs(Math.floor(Math.random()*1e9)).toString(36);
+}
+function slugify(v){
+  return String(v||"").trim().toLowerCase().replace(/[\s_]+/g,"-")
+    .replace(/[^a-z0-9-]/g,"").replace(/-+/g,"-").replace(/^-|-$/g,"");
+}
+
+/* ============================ render: shell ============================ */
+
+function render(){
+  var root = document.getElementById("root");
+  root.innerHTML =
+    header() +
+    (ui.tab === "build" ? fmtRow() : "") +
+    '<div class="wrap">' +
+      (ui.tab === "build" ? buildView() : ui.tab === "log" ? logView() : guideView()) +
+    '</div>';
+  if(ui.tab === "build") renderPreview();
+}
+
+function header(){
+  var total = state.entries.length;
+  return '<header><div class="hbar">' +
+    '<div class="brand"><h1>UTM Builder</h1><span class="sub">Demo</span></div>' +
+    '<div class="navtabs" role="tablist">' +
+      '<button role="tab" aria-selected="' + (ui.tab==="build") + '" data-tab="build">Build</button>' +
+      '<button role="tab" aria-selected="' + (ui.tab==="log") + '" data-tab="log">Log' +
+        (total ? ' <span style="opacity:.55">(' + total + ')</span>' : '') + '</button>' +
+      '<button role="tab" aria-selected="' + (ui.tab==="guide") + '" data-tab="guide">Guide</button>' +
+    '</div>' +
+    '<div class="storebadge"><span class="dot' + (mode==="shared"?" on":"") + '"></span>' +
+      (mode === "shared" ? "Shared log" : "Saved in this browser") + '</div>' +
+    '</div></header>';
+}
+
+function fmtRow(){
+  var btns = FORMATS.map(function(f){
+    return '<button data-fmt="' + f.k + '" aria-pressed="' + (ui.fmt===f.k) + '">' + esc(f.n) + '</button>';
+  }).join("");
+  return '<div class="fmtrow"><div class="fmtinner">' +
+    '<div class="fmtlabel">UTM format</div><div class="seg">' + btns + '</div>' +
+    '</div></div>';
+}
+
+/* ============================ render: build ============================ */
+
+function buildView(){
+  var f = FORMATS.filter(function(x){ return x.k === ui.fmt; })[0];
+  var fields = campaignFields();
+  return '<div class="cols">' +
+    '<div class="card"><div class="card-h"><h2>' + esc(f.n) + ' parameters</h2></div>' +
+    '<div class="card-b"><div class="fields">' + fields + '</div></div></div>' +
+    '<div class="preview">' + previewCard() + '</div>' +
+    '</div>';
+}
+
+/* opts.note still renders when passed, but the form no longer sets it: field
+   guidance lives in the Guide tab so the form stays scannable. */
+function fieldWrap(key, opts, body){
+  var meta = PARAM_META[key] || {};
+  var rail = opts.rail || ("var(--p-" + (meta.short || "creative") + ")");
+  return '<div class="field" style="--rail:' + rail + '">' +
+    '<div class="rail"></div><div>' +
+      '<div class="fhead">' +
+        '<span class="fname mono">' + esc(opts.name || key) + '</span>' +
+        '<span class="fsrc">' + esc(opts.srcLabel || meta.src || "") + '</span>' +
+        (opts.required ? '<span class="req">REQUIRED</span>' : '<span class="opt">optional</span>') +
+      '</div>' + body +
+      (opts.note ? '<div class="fnote">' + opts.note + '</div>' : '') +
+    '</div></div>';
+}
+
+function selectEl(key, options, value, placeholder){
+  var o = ['<option value="">' + esc(placeholder || "Choose…") + '</option>'];
+  options.forEach(function(x){
+    o.push('<option value="' + esc(x.v) + '"' + (value===x.v?' selected':'') + '>' + esc(x.n) + '</option>');
+  });
+  return '<select data-k="' + key + '">' + o.join("") + '</select>';
+}
+function textEl(key, value, ph, extra){
+  return '<input type="text" data-k="' + key + '" value="' + esc(value) + '" placeholder="' + esc(ph||"") + '"' + (extra||"") + '>';
+}
+function lockedEl(value, hint){
+  return '<input type="text" value="' + esc(value) + '" disabled placeholder="' + esc(hint||"") + '">';
+}
+
+function urlField(){
+  var p = parseBase(draft.url), flag = "";
+  if(draft.url && !p.ok && !p.empty){
+    flag = '<div class="flag err"><b>✕</b><span>' + esc(p.msg) + '</span></div>';
+  } else {
+    var r = buildURL(draft);
+    if(r.ok && r.stripped.length)
+      flag = '<div class="flag warn"><b>!</b><span>This URL already carried <code>' + r.stripped.map(esc).join("</code>, <code>") + '</code>. Replaced with the values below.</span></div>';
+  }
+  return fieldWrap("__url", {name:"Destination URL", srcLabel:"Where the click lands", required:true, rail:"var(--ink)"},
+    '<input type="url" data-k="url" value="' + esc(draft.url) + '" placeholder="https://www.example.com/resources/…">' + flag);
+}
+
+/* ---- the shared, growable campaign-name registry ---- */
+function compositeField(){
+  var rows = compositeFields().map(function(f){
+    return '<div class="cpart"><span class="cplabel">' + esc(f.label) + '</span>' +
+      selectEl(f.k, f.list().map(function(v){ return {v:v,n:v}; }), draft[f.k], f.label + "…") +
+      '</div>';
+  }).join("");
+  var assembled = draft.utm_campaign;
+  return fieldWrap("utm_campaign", {required:true, srcLabel:"Campaign name structure"},
+    '<div class="cparts">' + rows + '</div>' +
+    (assembled ? '<div class="fnote">Sends as <code>utm_campaign=' + esc(assembled) + '</code></div>' : ''));
+}
+
+/* the program name now lands in utm_content, still carrying its pinned type */
+function programContentField(){
+  var names = campaignNames(), ctl;
+  if(ui.addingCampaign){
+    ctl = '<div class="inline">' +
+      '<input type="text" data-k="__newcampaign" value="" placeholder="new-program-name" autocomplete="off">' +
+      '<button class="btn sm primary" data-act="commit-campaign">Add</button>' +
+      '<button class="btn sm ghost" data-act="cancel-campaign">Cancel</button></div>';
+  } else {
+    var known = names.indexOf(draft.cName) >= 0;
+    var opts = ['<option value="">' +
+      (!draft.cProgType ? "Choose a program type first" : (names.length ? "Program name…" : "None yet — add one")) +
+      '</option>'];
+    names.forEach(function(nm){
+      opts.push('<option value="' + esc(nm) + '"' + (draft.cName===nm?' selected':'') + '>' + esc(nm) + '</option>');
+    });
+    if(draft.cName && !known)
+      opts.push('<option value="' + esc(draft.cName) + '" selected>' + esc(draft.cName) + '  —  not on the list</option>');
+    var pinned = FORMAT_PROG_TYPE[draft.fmt];
+    ctl = '<div class="inline">' +
+      (pinned ? lockedEl(pinned)
+              : selectEl("cProgType", PROGRAM_TYPES.map(function(v){ return {v:v,n:v}; }), draft.cProgType, "Type…")) +
+      '<select data-k="cName">' + opts.join("") + '</select>' +
+      '<button class="btn sm" data-act="new-campaign">＋ New</button>' +
+      (names.length ? '<button class="btn sm ghost" data-act="manage-campaigns">' + (ui.managing ? "Done" : "Manage") + '</button>' : '') +
+      '</div>';
+  }
+
+  var manage = "";
+  if(ui.managing && names.length && !ui.addingCampaign){
+    manage = '<div class="manage">' + names.map(function(nm){
+      return '<div class="manage-row"><span class="mono">' + esc(nm) + '</span>' +
+        '<button class="btn sm ghost" data-rmcampaign="' + esc(nm) + '">Remove</button></div>';
+    }).join("") + '</div>';
+  }
+
+  var send = "";
+  if(isEmailUseCase()){
+    send = '<div class="cparts" style="margin-top:9px"><div class="cpart">' +
+      '<span class="cplabel">Send</span>' +
+      selectEl("cSend", SENDS.map(function(v){ return {v:v,n:v}; }), draft.cSend, "Send…") +
+      '</div></div>';
+  }
+
+  var creative = "";
+  if(isPaidUseCase()){
+    creative = '<div class="cparts" style="margin-top:9px">' + creativeFor().map(function(f){
+      var ctl;
+      if(f.free){
+        ctl = textEl(f.k, draft[f.k], f.ph || "", ' autocomplete="off"');
+      } else {
+        var list = typeof f.list === "function" ? f.list() : f.list;
+        ctl = selectEl(f.k, list.map(function(v){ return {v:v,n:v}; }), draft[f.k], f.label + "…");
+      }
+      return '<div class="cpart"><span class="cplabel">' + esc(f.label) + '</span>' + ctl + '</div>';
+    }).join("") + '</div>';
+  }
+
+  return fieldWrap("utm_content", {
+      srcLabel: isPaidUseCase() ? "Program name + creative"
+              : isEmailUseCase() ? "Program name + send" : "Program name"},
+    ctl + manage + send + creative +
+    (draft.utm_content ? '<div class="fnote">Sends as <code>utm_content=' + esc(draft.utm_content) + '</code></div>' : ''));
+}
+
+function openTextField(key, label, ph){
+  var prior = {}, sug = [];
+  state.entries.forEach(function(e){
+    var v = e.f[key];
+    if(e.fmt === draft.fmt && v && !prior[v]){ prior[v] = 1; sug.push(v); }
+  });
+  var id = key + "-suggest";
+  return fieldWrap(key, {required:true, srcLabel:label},
+    textEl(key, draft[key], ph, ' list="' + id + '" autocomplete="off"') +
+    '<datalist id="' + id + '">' + sug.map(function(v){ return '<option value="' + esc(v) + '">'; }).join("") + '</datalist>');
+}
+
+function managerField(){
+  return fieldWrap("__mgr", {name:"Program manager", srcLabel:"Log only", required:true, rail:"var(--muted)"},
+    textEl("manager", draft.manager, "who owns this"));
+}
+
+/* ---- the one form, driven by the use case ---- */
+function campaignFields(){
+  var out = [managerField()], uc = findUC(draft.useCase);
+
+  var groups = [], seen = {};
+  USE_CASES.forEach(function(u){ if(!seen[u.g]){ seen[u.g]=1; groups.push(u.g); } });
+  var opts = groups.map(function(g){
+    /* sorted within the group so a long list stays scannable; the group order
+       itself stays as authored, since that is a deliberate grouping */
+    var items = USE_CASES.filter(function(u){ return u.g === g; })
+      .slice().sort(function(a,b){ return a.l.localeCompare(b.l); })
+      .map(function(u){
+      return '<option value="' + esc(u.l) + '"' + (draft.useCase===u.l?' selected':'') + '>' +
+        esc(u.l) + (u.dep ? "  —  do not use" : "") + '</option>';
+    }).join("");
+    return '<optgroup label="' + esc(g) + '">' + items + '</optgroup>';
+  }).join("");
+
+  out.push(fieldWrap("__uc", {name:"Use case", srcLabel:"Sets source + medium", required:true, rail:"var(--ink)"},
+    '<select data-k="useCase"><option value="">Choose a use case…</option>' + opts + '</select>' +
+    (uc && uc.dep ? '<div class="flag err"><b>✕</b><span>This row is marked <b>DO NOT USE</b> in the use case list.</span></div>' : "") +
+    (uc && uc.note ? '<div class="flag info"><span>' + uc.note + '</span></div>' : "")));
+
+  out.push(urlField());
+
+  if(!uc){
+    out.push(fieldWrap("utm_source", {required:true}, lockedEl("", "set by the use case")));
+  } else if(uc.sMode === "choice"){
+    out.push(fieldWrap("utm_source", {required:true},
+      selectEl("utm_source", uc.sChoices.map(function(v){ return typeof v === "string" ? {v:v,n:v} : v; }), draft.utm_source, "Choose…")));
+  } else if(uc.sMode === "free"){
+    out.push(fieldWrap("utm_source", {required:true},
+      textEl("utm_source", draft.utm_source, uc.sph || "vendor name")));
+  } else {
+    out.push(fieldWrap("utm_source", {required:true}, lockedEl(draft.utm_source)));
+  }
+
+  out.push(fieldWrap("utm_medium", {required:true, srcLabel:"Method for reaching the asset"},
+    lockedEl(draft.utm_medium, "set by the use case")));
+
+  out.push(compositeField());
+  out.push(programContentField());
+
+  if(uc && uc.paid){
+    out.push(fieldWrap("utm_term", {
+        srcLabel: uc.s === "google-ads" && uc.m === "cpc" ? "Keyword" : "Targeting"},
+      '<div class="inline">' +
+        textEl("utm_term", draft.utm_term, uc.termMacro ? "" : "audience or targeting") +
+        (uc.termMacro ? '<button class="btn sm" data-act="reset-term">Reset macro</button>' : '') +
+      '</div>'));
+  } else {
+    var places = placementsFor(draft.useCase);
+    out.push(fieldWrap("utm_term", {srcLabel:"Placement"},
+      places.length
+        ? selectEl("utm_term", places.map(function(v){ return {v:v,n:v}; }), draft.utm_term, "Choose a placement…")
+        : lockedEl("", "set by the use case")));
+  }
+
+  return out.join("");
+}
+
+/* ---- preview ---- */
+function previewCard(){
+  return '<div class="card"><div class="card-h"><h2>Final URL</h2>' +
+    '<div class="btnrow" style="margin-left:auto">' +
+      '<button class="btn sm" data-act="edit-url">Edit</button>' +
+      '<button class="btn sm" data-act="copy-url">Copy</button>' +
+    '</div></div><div class="card-b"><div id="pv"></div></div></div>';
+}
+
+function renderPreview(){
+  var host = document.getElementById("pv");
+  if(!host) return;
+  var pr = problems(draft), body;
+
+  if(ui.editing){
+    body = '<textarea data-k="editedUrl" rows="4" class="mono">' + esc(draft.editedUrl) + '</textarea>' +
+      '<div class="editnote"><b>✎</b><span>Editing by hand — the fields above no longer drive this.</span>' +
+      '<button class="btn sm primary" data-act="done-edit">Done</button>' +
+      '<button class="btn ghost sm" data-act="unedit">Discard</button></div>';
+  } else if(draft.edited){
+    body = '<div class="urlbox">' + esc(draft.editedUrl) + '</div>' +
+      '<div class="editnote"><b>✎</b><span>Hand-edited. This is what saves and copies.</span>' +
+      '<button class="btn sm" data-act="edit-url">Edit again</button>' +
+      '<button class="btn ghost sm" data-act="unedit">Regenerate from fields</button></div>';
+  } else {
+    var r = buildURL(draft);
+    if(!r.ok){
+      body = '<div class="urlbox"><span class="empty-url">' +
+        (r.empty ? "Add a destination URL to see the result." : esc(r.msg)) + '</span></div>';
+    } else {
+      var p = parseBase(draft.url).url;
+      var html = '<span class="base">' + esc(p.origin + p.pathname) + '</span>';
+      var parts = activeParams(draft), first = true;
+      if(r.kept){ html += '<span class="q">?</span><span class="v">' + esc(r.kept) + '</span>'; first = false; }
+      parts.forEach(function(x){
+        var cls = "seg-" + (PARAM_META[x.k] ? PARAM_META[x.k].short : "creative");
+        html += '<span class="' + (first ? "q" : "amp") + '">' + (first ? "?" : "&amp;") + '</span>' +
+          '<span class="' + cls + '"><span class="k">' + esc(x.k) + '</span>=<span class="v">' + esc(encVal(x.v)) + '</span></span>';
+        first = false;
+      });
+      if(!parts.length && !r.kept) html += '<span class="empty-url"> — no parameters yet</span>';
+      body = '<div class="urlbox">' + html + '</div>' + legend(parts);
+    }
+  }
+
+  /* Errors are held back until the first save or copy attempt — an untouched
+     form should not open covered in red. Warnings are advisory and always show. */
+  var flags = "";
+  if(ui.validated)
+    pr.errs.forEach(function(m){ flags += '<div class="flag err"><b>✕</b><span>' + esc(m) + '</span></div>'; });
+  pr.warns.forEach(function(m){ flags += '<div class="flag warn"><b>!</b><span>' + esc(m) + '</span></div>'; });
+
+  host.innerHTML = body + flags +
+    '<div class="btnrow" style="margin-top:16px">' +
+      '<button class="btn primary" data-act="save">Save to log</button>' +
+      '<button class="btn" data-act="copy-tsv">Copy for spreadsheet</button>' +
+      '<button class="btn ghost" data-act="clear">Clear</button>' +
+    '</div>';
+}
+
+function legend(parts){
+  if(!parts.length) return "";
+  var seen = {}, out = [];
+  parts.forEach(function(x){
+    var s = PARAM_META[x.k] ? PARAM_META[x.k].short : "creative";
+    if(seen[s]) return; seen[s] = 1;
+    out.push('<span class="seg-' + s + '"><i></i>' + esc(x.k) + '</span>');
+  });
+  return '<div class="legend">' + out.join("") + '</div>';
+}
+
+/* ============================ render: guide ============================ */
+
+function vocab(list){
+  return '<div class="vocab">' + list.map(function(v){ return '<span>' + esc(v) + '</span>'; }).join("") + '</div>';
+}
+
+function guideView(){
+  return '<div class="guide">' +
+
+  /* every vocabulary below renders from its config constant, so the guide
+     cannot drift out of step with the form */
+  '<section><h2>Four formats, one form</h2>' +
+  '<p>Campaigns, Events, Content and General are the same form over the same use cases. They differ only in the program type each is pinned to:</p>' +
+  '<div class="tablewrap"><table><thead><tr><th>Format</th><th>Program type</th><th>Pillar</th></tr></thead><tbody>' +
+  '<tr><td>Campaigns</td><td><code>cpgn</code></td><td>yes</td></tr>' +
+  '<tr><td>Events</td><td><code>event</code></td><td>yes</td></tr>' +
+  '<tr><td>Content</td><td><code>content</code></td><td>yes</td></tr>' +
+  '<tr><td>General</td><td><code>ongoing</code></td><td>yes</td></tr>' +
+  '</tbody></table></div>' +
+  '<p><b>Program names are kept per type.</b> A name added under Events appears only under Events; the same is true for each of the four. Paid and email are use cases inside these formats, not formats of their own.</p>' +
+  '<p><b>Most fields are required</b> — manager, destination URL, use case, source and every part of the campaign name. <code>utm_content</code> and <code>utm_term</code> are optional: leave either blank and it is simply left off the URL. Errors only appear once you try to save or copy, so the form does not open covered in red.</p></section>' +
+
+  '<section><h2>What each field carries</h2>' +
+  '<div class="tablewrap"><table><thead><tr><th>Field</th><th>Set by</th></tr></thead><tbody>' +
+  '<tr><td>utm_source</td><td>the use case — vendor, platform or sending system</td></tr>' +
+  '<tr><td>utm_medium</td><td>the use case — ' + (function(){
+    /* the approved list, plus whatever mediums the paid use cases actually use */
+    var base = ["email","referral","social","video","cpc","contsynd","conference"], extra = [];
+    USE_CASES.forEach(function(u){
+      if(u.paid && base.indexOf(u.m) < 0 && extra.indexOf(u.m) < 0) extra.push(u.m);
+    });
+    return base.join(" · ") + ', plus <code>' + extra.join('</code>, <code>') + '</code> on paid';
+  })() + '</td></tr>' +
+  '<tr><td>utm_campaign</td><td>the campaign name structure, below</td></tr>' +
+  '<tr><td>utm_content</td><td>the program name, as <code>type_name</code> — plus the creative attributes on paid, or the send (' + SENDS.join(" · ") + ') on email, appended with <code>_</code></td></tr>' +
+  '<tr><td>utm_term</td><td>the placement, from a list that follows the use case — or the <b>targeting</b> on paid</td></tr>' +
+  '</tbody></table></div>' +
+  '<h3>Paid fills itself where a macro exists</h3>' +
+  '<div class="tablewrap"><table><thead><tr><th>Use case</th><th>source / medium</th><th><code>utm_term</code></th></tr></thead><tbody>' +
+  USE_CASES.filter(function(u){ return u.paid; }).map(function(u){
+    return '<tr><td>' + esc(u.l) + '</td><td>' + esc(u.s + " / " + u.m) + '</td><td>' +
+      (u.termMacro ? '<code>' + esc(u.termMacro) + '</code>' : "typed") + '</td></tr>';
+  }).join("") +
+  '</tbody></table></div>' +
+  '<p>Macros are left unencoded so the platform can substitute them. Email use cases put the email type — ' + EMAIL_TYPES.join(" · ") + ' — in <code>utm_term</code>, and the send — ' + SENDS.join(" · ") + ' — on the end of <code>utm_content</code>, e.g. <code>utm_content=ongoing_newsletter_em2</code>.</p></section>' +
+
+  '<section><h2>The campaign name</h2>' +
+  '<p><code>utm_campaign</code> is assembled from dropdowns, joined with <code>_</code>:</p>' +
+  '<div class="urlbox" style="margin-bottom:14px">' +
+  COMPOSITE_FIELDS.map(function(f){
+    return '<span class="seg-campaign">' + esc(f.label.toLowerCase().replace(" ","-")) + '</span>' +
+      (f.k === "cPillar" ? '' :
+       f.k === "cKeyword" ? '<span class="q"> (google ads only)</span>' : '');
+  }).join('<span class="amp"> _ </span>') + '</div>' +
+  '<div class="tablewrap"><table><tbody>' +
+  '<tr><td>Segment</td><td>' + SEGMENTS.join(" · ") + '</td></tr>' +
+  '<tr><td>Pillar</td><td>' + PROGRAM_CONTENT.join(" · ") + '  — <code>none</code> where it does not apply</td></tr>' +
+  '<tr><td>Geo</td><td>' + GEOS.join(" · ") + '</td></tr>' +
+  '<tr><td>Offer</td><td>' + CAMPAIGN_TERMS.join(" · ") + '</td></tr>' +
+  '<tr><td>Program name</td><td>lives in <code>utm_content</code>, not here — the pinned type and the name joined with <code>_</code>, e.g. <code>event_demo-day</code>. Lowercase letters, digits and hyphens; <b>no underscores</b>, which is what keeps the name one part.</td></tr>' +
+  '<tr><td>Stage-tactic</td><td>' + STAGE_TACTICS.join(" · ") + '</td></tr>' +
+  '<tr><td>Keyword type</td><td>' + KEYWORD_TYPES.join(" · ") + '  <b>(Google Ads only)</b></td></tr>' +
+  '</tbody></table></div>' +
+  '<div class="gnote"><b>Split on <code>_</code> in your reporting tool to get each part as its own dimension.</b> Parts join with <code>_</code>; anything inside a part uses <code>-</code>, which is what keeps <code>product-a-video</code>, <code>contact-sales</code> and <code>buyers-guide</code> whole. Because this is also how campaigns are named in the ad platforms, the value matches the platform campaign name — and therefore CRM — by construction.</div></section>' +
+
+  /* both tables below render from CREATIVE_FIELDS and USE_CASES, so adding a
+     platform or changing a size list updates the guide with no edit here */
+  '<section><h2>What paid adds to utm_content</h2>' +
+  '<p>On a paid use case the program name is followed by the creative attributes, joined with <code>_</code> — so one ad reads <code>content_buyers-guide_whitepaper_lgf_static_dark_illus_noppl_txt_pain_1200x627_v1</code>.</p>' +
+  '<div class="tablewrap"><table><thead><tr><th>Part</th><th>Options</th></tr></thead><tbody>' +
+  CREATIVE_FIELDS.map(function(f){
+    var opts = f.free ? "typed, e.g. " + (f.ph || "v1") + " — lowercase, digits and hyphens"
+      : typeof f.list === "function" ? "follows the platform — see below"
+      : f.list.join(" · ");
+    return '<tr><td>' + esc(f.label) + '</td><td>' + esc(opts) + '</td></tr>';
+  }).join("") +
+  '</tbody></table></div>' +
+  '<p>Not every part applies everywhere — colour and imagery mean nothing on a search ad, and sizes differ by platform:</p>' +
+  '<div class="tablewrap"><table><thead><tr><th>Use case</th><th>Parts shown</th><th>Sizes</th></tr></thead><tbody>' +
+  USE_CASES.filter(function(u){ return u.paid; }).map(function(u){
+    var keys = u.creative || CREATIVE_ALL;
+    var parts = CREATIVE_FIELDS.filter(function(f){
+      if(keys.indexOf(f.k) < 0) return false;
+      return f.k !== "kSize" || (u.sizes || []).length > 0;
+    }).map(function(f){ return f.label.toLowerCase(); }).join(" · ");
+    return '<tr><td>' + esc(u.l) + '</td><td>' + esc(parts) + '</td><td>' +
+      esc((u.sizes || []).join(" · ") || "—") + '</td></tr>';
+  }).join("") +
+  '</tbody></table></div>' +
+  '<p>Switching platform clears a size that does not belong to the new one, so a Meta size cannot follow you onto LinkedIn.</p></section>' +
+
+  '<section><h2>Never tag a same-domain link</h2>' +
+  '<p>A tagged link from <code>www.example.com</code> to <code>www.example.com</code> makes GA4 start a new session and overwrite the original source — someone who arrived from LinkedIn gets reattributed to your own homepage banner. Use a GA4 event for on-site links, never a UTM. The same applies to <code>app.example.com</code> if it shares a GA4 property with cross-domain measurement.</p></section>' +
+
+  '</div>';
+}
+
+/* ============================ render: log ============================ */
+
+/* Log filtering and sorting. Filter options are drawn from every entry, not
+   just the visible ones, so choosing one never empties the other dropdowns. */
+/* utm_content leads with the pinned type and the name (cpgn_spring-sale). The
+   Program filter lists just the name people typed, so it reads the same across
+   all four formats. Rows written before the separator changed still carry
+   cpgn-spring-sale in one slot, so both forms are recognised. Rows saved before the
+   structure existed have no type prefix and come back empty. */
+function programNameOf(e){
+  var val = (e && e.f && (e.f.utm_content || e.f.utm_campaign)) || "";
+  var parts = String(val).split(COMPOSITE_SEP);
+  for(var i = 0; i < parts.length; i++){
+    for(var j = 0; j < PROGRAM_TYPES.length; j++){
+      var t = PROGRAM_TYPES[j];
+      /* current: the type is its own part, the name is the next one */
+      if(parts[i] === t && parts[i+1]) return parts[i+1];
+      /* legacy: type and name shared a slot, joined with "-" */
+      if(parts[i].indexOf(t + "-") === 0) return parts[i].slice(t.length + 1);
+    }
+  }
+  return "";
+}
+
+/* The log is read for its tagging, not its hostname, so the row shows the
+   path and the campaign name and drops the rest. The full URL is on the
+   title and one click away. */
+/* shown defaults to the full value and lets CSS do the trimming, so the
+   ellipsis lands wherever the column actually runs out of room */
+function clipBtn(full, shown){
+  var v = String(full || "");
+  if(!v) return "—";
+  return '<button class="urlbtn" data-copytext="' + esc(v) + '" title="' + esc(v) + '">' +
+    esc(shown == null ? v : shown) + '</button>';
+}
+
+function shortURL(u){
+  var s = String(u || "");
+  if(!s) return "—";
+  var cut = s.indexOf("?");
+  var head = cut < 0 ? s : s.slice(0, cut);
+  head = head.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  return cut < 0 ? head : head + "?…";
+}
+
+var LOG_FIELDS = [
+  {k:"fmt",     label:"Format",   get:function(e){ return e.fmt; }},
+  {k:"manager", label:"Manager",  get:function(e){ return e.manager || ""; }},
+  {k:"source",  label:"Source",   get:function(e){ return e.f.utm_source || ""; }},
+  {k:"medium",  label:"Medium",   get:function(e){ return e.f.utm_medium || ""; }},
+  /* just the name, so it reads the same on every format. Content and term
+     are still columns in the table — they are only dropped as filters,
+     because the program name is the thing people narrow by. */
+  {k:"program", label:"Program",  get:function(e){ return programNameOf(e); }}
+];
+var SORT_KEYS = {
+  ts:       function(e){ return e.ts; },
+  fmt:      function(e){ return e.fmt; },
+  manager:  function(e){ return e.manager || ""; },
+  source:   function(e){ return e.f.utm_source || ""; },
+  medium:   function(e){ return e.f.utm_medium || ""; },
+  campaign: function(e){ return e.f.utm_campaign || ""; },
+  content:  function(e){ return e.f.utm_content || ""; },
+  term:     function(e){ return e.f.utm_term || ""; },
+  url:      function(e){ return e.url || ""; }
+};
+
+function fieldDef(k){
+  for(var i=0;i<LOG_FIELDS.length;i++) if(LOG_FIELDS[i].k === k) return LOG_FIELDS[i];
+  return null;
+}
+function distinctFor(k){
+  var def = fieldDef(k), seen = {}, out = [];
+  state.entries.forEach(function(e){
+    var v = def.get(e);
+    if(v && !seen[v]){ seen[v] = 1; out.push(v); }
+  });
+  return out.sort(function(a,b){ return a.localeCompare(b); });
+}
+function countFor(k, v){
+  var def = fieldDef(k), n = 0;
+  state.entries.forEach(function(e){ if(def.get(e) === v) n++; });
+  return n;
+}
+function anyFilter(){
+  return LOG_FIELDS.some(function(f){ return !!ui.filters[f.k]; });
+}
+function visibleEntries(){
+  var rows = state.entries.filter(function(e){
+    return LOG_FIELDS.every(function(f){
+      var want = ui.filters[f.k];
+      return !want || f.get(e) === want;
+    });
+  });
+  var get = SORT_KEYS[ui.sort.key] || SORT_KEYS.ts;
+  var dir = ui.sort.dir === "asc" ? 1 : -1;
+  return rows.slice().sort(function(a,b){
+    var x = get(a), y = get(b);
+    if(x === y) return 0;
+    /* blanks sort last regardless of direction */
+    if(x === "") return 1;
+    if(y === "") return -1;
+    return x.localeCompare(y, undefined, {numeric:true}) * dir;
+  });
+}
+
+function filterBar(){
+  var bits = LOG_FIELDS.map(function(f){
+    var vals = distinctFor(f.k);
+    var opts = ['<option value="">All</option>'].concat(vals.map(function(v){
+      return '<option value="' + esc(v) + '"' + (ui.filters[f.k]===v?' selected':'') + '>' +
+        esc(v) + '  (' + countFor(f.k, v) + ')</option>';
+    })).join("");
+    return '<label class="filt"><span>' + esc(f.label) + '</span>' +
+      '<select data-f="' + f.k + '"' + (vals.length?"":" disabled") + '>' + opts + '</select></label>';
+  }).join("");
+  return '<div class="filterbar">' + bits +
+    '<button class="btn sm" data-act="clear-filters"' + (anyFilter()?"":" disabled") + '>Clear filters</button>' +
+    '</div>';
+}
+
+function sortableTH(key, label){
+  var on = ui.sort.key === key;
+  return '<th class="sortable' + (on?" sorted":"") + '" data-sort="' + key + '" ' +
+    'aria-sort="' + (on ? (ui.sort.dir==="asc"?"ascending":"descending") : "none") + '">' +
+    esc(label) + '<span class="arw">' + (on ? (ui.sort.dir==="asc"?"▲":"▼") : "▲") + '</span></th>';
+}
+
+function logView(){
+  var rows = visibleEntries();
+  var body;
+  if(!rows.length){
+    body = '<div class="blank"><h3>' + (state.entries.length ? "No rows match these filters" : "Nothing logged yet") + '</h3><p>' +
+      (state.entries.length
+        ? "Clear a filter to see more."
+        : "Build a URL on the Build tab and hit Save to log. Rows land here newest first.") + '</p></div>';
+  } else {
+    body = '<div class="resultcount">' + rows.length + (rows.length===1?" row":" rows") +
+      (anyFilter() ? " of " + state.entries.length : "") + '</div>' +
+      '<div class="tablewrap"><table><thead><tr>' +
+      sortableTH("ts","Saved") + sortableTH("fmt","Format") + sortableTH("manager","Manager") +
+      sortableTH("source","Source") + sortableTH("medium","Medium") + sortableTH("campaign","Campaign") +
+      sortableTH("content","Content") + sortableTH("term","Term") +
+      sortableTH("url","URL") + '<th></th></tr></thead><tbody>' +
+      rows.map(function(e){
+        return '<tr>' +
+          '<td class="ts">' + esc(fmtTS(e.ts)) + '</td>' +
+          '<td><span class="tag ' + esc(e.fmt) + '">' + esc(e.fmt) + '</span></td>' +
+          '<td>' + esc(e.manager||"—") + '</td>' +
+          '<td class="mono">' + esc(e.f.utm_source||"—") + '</td>' +
+          '<td class="mono">' + esc(e.f.utm_medium||"—") + '</td>' +
+          /* campaign, content and the URL are the three long ones — all clipped */
+          '<td class="clipcell">' + clipBtn(e.f.utm_campaign) + '</td>' +
+          '<td class="clipcell">' + clipBtn(e.f.utm_content) + '</td>' +
+          '<td class="clipcell">' + clipBtn(e.f.utm_term) + '</td>' +
+          '<td class="urlcell">' + clipBtn(e.url, shortURL(e.url)) + '</td>' +
+          '<td><div class="rowacts">' +
+            '<button class="btn sm ghost" data-copyrow="' + esc(e.id) + '">Copy</button>' +
+            '<button class="btn sm ghost" data-del="' + esc(e.id) + '">Delete</button>' +
+          '</div></td></tr>';
+      }).join("") + '</tbody></table></div>';
+  }
+
+  return '<div style="padding-top:26px"><div class="card">' +
+    '<div class="card-h"><h2>Log</h2>' +
+    '<div class="btnrow" style="margin-left:auto">' +
+      '<button class="btn sm" data-act="copy-all"' + (rows.length?"":" disabled") + '>Copy all for spreadsheet</button>' +
+      '<button class="btn sm" data-act="csv"' + (rows.length?"":" disabled") + '>Download CSV</button>' +
+    '</div></div>' + filterBar() + body + '</div>' +
+    '<p style="font-size:12px;color:var(--muted);margin:14px 2px 0">' +
+    (mode === "shared"
+      ? "Saved into the artifact itself — everyone who opens this page sees the same log and the same campaign-name list."
+      : "Saved in this browser only. The shared log needs edit access to this artifact; without it, rows and campaign names stay local to you.") +
+    '</p></div>';
+}
+
+/* ============================ export ============================ */
+
+var COLS = ["Saved","Format","Destination URL","utm_source","utm_medium","utm_campaign","utm_content","utm_term","Program manager","Final URL","Notes"];
+
+function rowOf(e){
+  return [fmtTS(e.ts), e.fmt, e.base||"", e.f.utm_source||"", e.f.utm_medium||"",
+          e.f.utm_campaign||"", e.f.utm_content||"", e.f.utm_term||"",
+          e.manager||"", e.url, e.notes||""];
+}
+function draftRow(){
+  return [fmtTS(new Date().toISOString()), draft.fmt, draft.url,
+          draft.utm_source, draft.utm_medium, draft.utm_campaign, draft.utm_content,
+          fieldApplies(draft,"utm_term")?draft.utm_term:"",
+          draft.manager, finalURL(draft), draft.notes];
+}
+function tsv(rows, withHeader){
+  var clean = function(v){ return String(v==null?"":v).replace(/[\t\r\n]/g," "); };
+  var out = withHeader ? [COLS.join("\t")] : [];
+  rows.forEach(function(r){ out.push(r.map(clean).join("\t")); });
+  return out.join("\n");
+}
+function csv(rows){
+  var q = function(v){ return '"' + String(v==null?"":v).replace(/"/g,'""') + '"'; };
+  return [COLS.map(q).join(",")].concat(rows.map(function(r){ return r.map(q).join(","); })).join("\r\n");
+}
+
+/* ============================ persistence ============================ */
+
+function stateJSON(){ return JSON.stringify(state).replace(/</g,"\\u003c"); }
+
+function buildDocument(){
+  var style = document.getElementById("app-style").textContent;
+  var js = document.getElementById("app-js").textContent;
+  var S = "<" + "script", E = "<" + "/" + "script>";
+  return "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">" +
+    "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+    "<title>UTM Builder</title>" +
+    "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">" +
+    "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>" +
+    "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap\">" +
+    "<style id=\"app-style\">" + style + "</style></head><body>" +
+    S + " id=\"app-state\" type=\"application/json\">" + stateJSON() + E +
+    "<div id=\"root\"></div><div id=\"toast\" role=\"status\" aria-live=\"polite\"></div>" +
+    S + " id=\"app-js\">" + js + E + "</body></html>";
+}
+
+function persist(msg){
+  if(mode === "shared" && store){
+    snapshotWrite(msg);
+    store.publish(buildDocument()).then(function(){
+      /* the reload usually preempts this; the toast is a no-op if it does */
+      if(msg) toast(msg);
+    }, function(err){
+      snapshotClear();
+      var code = err && err.code;
+      if(code === "conflict"){ toast("Someone else saved first — reloading to their version."); return; }
+      if(code === "not_granted" || code === "not_writer"){
+        mode = "local"; localWrite(state);
+        toast("You have view-only access here, so this saved in your browser instead.");
+        render(); return;
+      }
+      mode = "local"; localWrite(state);
+      toast("Couldn’t reach the shared log — kept this in your browser.");
+      render();
+    });
+  } else {
+    if(!localWrite(state)) toast("Browser storage is blocked here — copy the row out before closing the tab.");
+    else if(msg) toast(msg);
+  }
+}
+
+/* ============================ events ============================ */
+
+/* Returns true when the draft is complete. On failure it reveals the errors
+   and names the first one, which is the moment the user asked to hear about them. */
+function requireComplete(){
+  var pr = problems(draft);
+  if(pr.errs.length){
+    ui.validated = true;
+    renderPreview();
+    toast(pr.errs[0]);
+    return false;
+  }
+  return true;
+}
+
+function renderFieldsSoft(){
+  var active = document.activeElement;
+  var k = active && active.getAttribute ? active.getAttribute("data-k") : null;
+  var pos = active && active.selectionStart;
+  var host = document.querySelector(".card-b .fields");
+  if(host) host.innerHTML = campaignFields();
+  if(k){
+    var re = document.querySelector('[data-k="' + k + '"]');
+    if(re){ re.focus(); try{ re.setSelectionRange(pos,pos); }catch(e){} }
+  }
+  renderPreview();
+}
+
+document.addEventListener("input", function(ev){
+  var el = ev.target, k = el.getAttribute && el.getAttribute("data-k");
+  if(!k) return;
+  if(k === "__newcampaign") return;            /* only read on commit */
+  /* the textarea IS the preview — re-rendering it on each keystroke would
+     recreate the node and throw the caret to the end */
+  if(k === "editedUrl"){ draft.editedUrl = el.value; return; }
+  draft[k] = el.value;
+  if(k === "url"){ renderFieldsSoft(); return; }
+  if(CREATIVE_FIELDS.some(function(f){ return f.k === k && f.free; })){
+    syncProgram(); renderFieldsSoft(); return;
+  }
+  renderPreview();
+});
+
+document.addEventListener("change", function(ev){
+  var el = ev.target;
+  var f = el.getAttribute && el.getAttribute("data-f");
+  if(f){ ui.filters[f] = el.value; render(); return; }
+  var k = el.getAttribute && el.getAttribute("data-k");
+  if(!k) return;
+
+  /* cProgType feeds the program slot through cName's value(), so it is a
+     composite input without being a COMPOSITE_FIELDS entry of its own */
+  if(CREATIVE_FIELDS.some(function(f){ return f.k === k; })){
+    draft[k] = el.value; syncProgram(); renderFieldsSoft(); return;
+  }
+  if(k === "cSend" || k === "cProgType" || k === "cName"){
+    draft[k] = el.value; syncProgram(); renderFieldsSoft(); return;
+  }
+  if(COMPOSITE_FIELDS.some(function(f){ return f.k === k; })){
+    draft[k] = el.value; syncComposite(); renderFieldsSoft(); return;
+  }
+  if(k === "utm_content" && el.tagName === "SELECT"){
+    draft.utm_content = el.value;
+    renderFieldsSoft(); return;
+  }
+  if(k === "useCase"){
+    draft.useCase = el.value;
+    var uc = findUC(el.value);
+    draft.utm_medium = uc ? uc.m : "";
+    draft.utm_source = uc ? ((uc.sMode === "choice" || uc.sMode === "free") ? "" : (uc.s || "")) : "";
+    if(uc && uc.paid){
+      draft.utm_term = uc.termMacro || "";
+    } else if(placementsFor(el.value).indexOf(draft.utm_term) < 0){
+      draft.utm_term = "";
+    }
+    if(!(uc && uc.keywordType)) draft.cKeyword = "";
+    if(!(uc && uc.m === "email")) draft.cSend = "";
+    if(((uc && uc.sizes) || []).indexOf(draft.kSize) < 0) draft.kSize = "";
+    syncComposite();
+    syncProgram();
+    renderFieldsSoft(); return;
+  }
+  /* generic fallback: any other data-k control keeps the draft in sync even
+     if it only ever emits `change` */
+  if(k.indexOf("__") !== 0){
+    draft[k] = el.value;
+    renderPreview();
+  }
+});
+
+document.addEventListener("keydown", function(ev){
+  if(ev.key !== "Enter") return;
+  var el = ev.target;
+  if(el.getAttribute && el.getAttribute("data-k") === "__newcampaign"){
+    ev.preventDefault();
+    commitCampaign();
+  }
+});
+
+function commitCampaign(){
+  var input = document.querySelector('[data-k="__newcampaign"]');
+  if(!input) return;
+  var raw = input.value;
+  var r = addCampaign(raw);
+  if(!r.ok){
+    if(r.dupe){ draft.cName = raw.trim(); syncProgram(); ui.addingCampaign = false; renderFieldsSoft(); }
+    toast(r.msg);
+    if(!r.dupe && raw.trim() && slugify(raw)){
+      /* offer the corrected form rather than making them retype it */
+      input.value = slugify(raw);
+      input.focus();
+    }
+    return;
+  }
+  draft.cName = r.value;
+  syncProgram();
+  ui.addingCampaign = false;
+  renderFieldsSoft();
+  persist("“" + r.value + "” added to the campaign list");
+}
+
+document.addEventListener("click", function(ev){
+  var t = ev.target.closest ? ev.target.closest("[data-tab],[data-fmt],[data-sort],[data-act],[data-del],[data-copyrow],[data-copytext],[data-rmcampaign]") : null;
+  if(!t) return;
+
+  var tab = t.getAttribute("data-tab");
+  if(tab){ ui.tab = tab; render(); return; }
+
+  var fmt = t.getAttribute("data-fmt");
+  if(fmt){ ui.fmt = fmt; draft = freshDraft(fmt); ui.addingCampaign = false; ui.managing = false; ui.validated = false; ui.editing = false; render(); return; }
+
+  var sortKey = t.getAttribute("data-sort");
+  if(sortKey){
+    if(ui.sort.key === sortKey) ui.sort.dir = ui.sort.dir === "asc" ? "desc" : "asc";
+    else ui.sort = {key:sortKey, dir:"asc"};
+    render(); return;
+  }
+
+  var rm = t.getAttribute("data-rmcampaign");
+  if(rm){
+    var t = draft.cProgType;
+    if(t) state.campaigns[t] = state.campaigns[t].filter(function(n){ return n !== rm; });
+    if(draft.cName === rm){ draft.cName = ""; syncProgram(); }
+    renderFieldsSoft(); persist("“" + rm + "” removed from the list"); return;
+  }
+
+  var del = t.getAttribute("data-del");
+  if(del){
+    state.entries = state.entries.filter(function(e){ return e.id !== del; });
+    render(); persist("Row deleted"); return;
+  }
+
+  var ct = t.getAttribute("data-copytext");
+  if(ct !== null){ copy(ct, "Copied"); return; }
+
+  var cr = t.getAttribute("data-copyrow");
+  if(cr){
+    var e0 = state.entries.filter(function(x){ return x.id === cr; })[0];
+    if(e0) copy(tsv([rowOf(e0)], false), "Copied — paste straight into a spreadsheet");
+    return;
+  }
+
+  var act = t.getAttribute("data-act");
+  if(act === "clear-filters"){
+    LOG_FIELDS.forEach(function(f){ ui.filters[f.k] = ""; });
+    render(); return;
+  }
+  if(act === "new-campaign"){ ui.addingCampaign = true; ui.managing = false; renderFieldsSoft();
+    var i = document.querySelector('[data-k="__newcampaign"]'); if(i) i.focus(); return; }
+  if(act === "cancel-campaign"){ ui.addingCampaign = false; renderFieldsSoft(); return; }
+  if(act === "commit-campaign"){ commitCampaign(); return; }
+  if(act === "manage-campaigns"){ ui.managing = !ui.managing; renderFieldsSoft(); return; }
+
+  if(act === "reset-term"){
+    var uct = findUC(draft.useCase);
+    draft.utm_term = (uct && uct.termMacro) || "";
+    renderFieldsSoft(); return;
+  }
+  if(act === "edit-url"){
+    /* capture the built URL BEFORE flipping the flag — finalURL() short-circuits
+       to editedUrl once `edited` is true, which would hand back an empty string */
+    if(!draft.edited){ draft.editedUrl = finalURL(draft); draft.edited = true; }
+    ui.editing = true;
+    renderPreview();
+    var ta = document.querySelector('[data-k="editedUrl"]'); if(ta) ta.focus();
+    return;
+  }
+  if(act === "done-edit"){ ui.editing = false; renderPreview(); return; }
+  if(act === "unedit"){ draft.edited = false; draft.editedUrl = ""; ui.editing = false; renderPreview(); return; }
+  if(act === "copy-url"){
+    if(!requireComplete()) return;
+    copy(finalURL(draft), "URL copied");
+    return;
+  }
+  if(act === "copy-tsv"){
+    if(!requireComplete()) return;
+    copy(tsv([draftRow()], false), "Copied — paste straight into a spreadsheet");
+    return;
+  }
+  if(act === "clear"){ draft = freshDraft(ui.fmt); ui.addingCampaign = false; ui.validated = false; ui.editing = false; render(); return; }
+
+  if(act === "save"){
+    if(!requireComplete()) return;
+    state.entries.unshift({
+      id: uid(), ts: new Date().toISOString(), fmt: draft.fmt,
+      base: draft.url,
+      manager: draft.manager, notes: draft.notes, url: finalURL(draft),
+      f:{
+        utm_source: draft.utm_source, utm_medium: draft.utm_medium,
+        utm_campaign: draft.utm_campaign, utm_content: draft.utm_content,
+        utm_term: fieldApplies(draft,"utm_term") ? draft.utm_term : ""
+      }
+    });
+    managerWrite(draft.manager);
+    draft = freshDraft(ui.fmt);
+    ui.validated = false;
+    ui.editing = false;
+    render();
+    persist("Saved to the log");
+    return;
+  }
+  if(act === "copy-all"){ copy(tsv(visibleEntries().map(rowOf), true), "Copied — paste straight into a spreadsheet"); return; }
+  if(act === "csv"){
+    var data = csv(visibleEntries().map(rowOf));
+    var name = "utm-log-" + (anyFilter() ? "filtered" : "all") + ".csv";
+    if(dl){
+      dl.save({filename:name, data:data}).then(function(){ toast("Downloaded"); }, function(){
+        copy(data, "Download declined — CSV copied to your clipboard instead");
+      });
+    } else {
+      var link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([data], {type:"text/csv"}));
+      link.download = name; link.click();
+      setTimeout(function(){ URL.revokeObjectURL(link.href); }, 1000);
+      toast("Downloaded");
+    }
+    return;
+  }
+});
+
+/* ============================ boot ============================ */
+
+snapshotRestore();
+render();
+
+if(window.claude && typeof window.claude.use === "function"){
+  window.claude.use("artifact").then(function(ns){
+    if(ns){ store = ns; mode = "shared"; }
+    else { var l = localRead(); if(l) state = l; }
+    render();
+  }, function(){ render(); });
+  window.claude.use("downloads").then(function(ns){ dl = ns; }, function(){});
+} else {
+  var l0 = localRead();
+  if(l0) state = l0;
+  render();
+}
+})();
+
+</script>
+</body>
+</html>
